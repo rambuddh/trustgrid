@@ -1,0 +1,55 @@
+# Local env — never commit
+.env.local
+.env
+
+# DuckDB local databases
+*.db
+*.duckdb
+/data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE — keep shared configs, ignore personal/generated ones
+.idea/
+*.iml
+# VS Code personal/generated files (shared configs in .vscode/ ARE committed)
+.vscode/*.log
+.vscode/ipynb_checkpoints
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# MyPy
+.mypy_cache/
+
+# config.yaml may contain real tokens — only commit the sample/template version
+# Rename config.yaml.example to config.yaml locally and fill in your values
+/config.yaml
+
+# Local-only / internal notes
+/.claude/settings.local.json
+/trustgrid/scratch_test.py
+/changes_applied.txt
+/architecture_review.md
+/technical_debt_report.md
+/trustgrid-review.md

@@ -1,0 +1,11 @@
+dash
+dash-bootstrap-components
+pandas
+pydantic>=2
+plotly
+databricks-sql-connector
+requests
+openai
+anthropic
+duckdb>=0.10.0
+pyyaml>=6.0

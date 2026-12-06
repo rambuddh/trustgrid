@@ -1,0 +1,73 @@
+version: 1
+
+integrations:
+  slack:
+    enabled: false
+    mode: webhook
+    default_channel: ""
+    severity_routing:
+      critical: ""
+      high: ""
+      medium: ""
+      low: ""
+    webhook_secret:
+      provider: databricks_secret_scope
+      scope: "qa-app-secrets"
+      key: "slack-webhook-url"
+
+  jira:
+    enabled: false
+    base_url: "https://yourcompany.atlassian.net"
+    project_key: "DQ"
+    issue_type: "Bug"
+    priority_map:
+      critical: "Highest"
+      high: "High"
+      medium: "Medium"
+      low: "Low"
+    auth:
+      email_secret:
+        provider: databricks_secret_scope
+        scope: "qa-app-secrets"
+        key: "jira-email"
+      token_secret:
+        provider: databricks_secret_scope
+        scope: "qa-app-secrets"
+        key: "jira-api-token"
+
+  confluence:
+    enabled: false
+    base_url: "https://yourcompany.atlassian.net/wiki"
+    space_key: "DQOPS"
+    parent_page_title: ""
+    auth:
+      email_secret:
+        provider: databricks_secret_scope
+        scope: "qa-app-secrets"
+        key: "confluence-email"
+      token_secret:
+        provider: databricks_secret_scope
+        scope: "qa-app-secrets"
+        key: "confluence-api-token"
+
+runtime:
+  secret_resolution:
+    fail_on_missing_secret: false
+    allow_env_fallback: true
+    env_fallback_prefix: "TG_"
+
+  delivery:
+    retries: 3
+    backoff_seconds: 5
+    timeout_seconds: 30
+
+  observability:
+    write_event_log: true
+    write_delivery_audit: true
+    write_subsystem_health: true
+
+features:
+  create_jira_for_incidents: true
+  send_slack_for_critical_incidents: true
+  create_confluence_rca_pages: false
+  allow_autonomous_delivery: false

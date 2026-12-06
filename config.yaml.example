@@ -1,0 +1,131 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# TrustGrid — Runtime Configuration
+#
+# HOW PRIORITY WORKS (highest to lowest):
+#   1. Environment variables (set by Databricks Apps resource bindings, docker
+#      run -e flags, or .env.local files — always win)
+#   2. This config.yaml (loaded at startup when env var is absent)
+#   3. Built-in defaults (see comments below)
+#
+# DATABRICKS APPS DEPLOYMENT:
+#   When you deploy to Databricks Apps you bind resources directly in the
+#   workspace UI (SQL warehouse, secrets, etc.) using these exact variable
+#   names.  The platform injects them as environment variables at runtime so
+#   this file is NOT read — the env vars take over automatically.
+#   Supported bindings in Databricks Apps:
+#     • SQL Warehouse  → DATABRICKS_WAREHOUSE_ID
+#     • Workspace host → DATABRICKS_HOST  (auto-injected, no manual entry needed)
+#     • Secrets scope  → reference via DATABRICKS_TOKEN or a custom scope path
+#
+# LOCAL / CONTAINER USAGE:
+#   Fill in the values below and restart the container.  The app writes your
+#   session-saved settings back to this file so they survive container restarts
+#   (unless you redeploy, which re-reads the file fresh from the image).
+#
+# EDITING SAFELY:
+#   • Leave a value as "" or remove the key entirely to fall back to env vars.
+#   • Never commit real tokens or API keys to source control.
+#     Add config.yaml to .gitignore if you store secrets here.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Databricks workspace ──────────────────────────────────────────────────────
+databricks:
+  # Your workspace URL. Include https://, e.g. https://adb-1234567890.12.azuredatabricks.net
+  # Env var: DATABRICKS_HOST
+  host: ""
+
+  # Personal Access Token (PAT) or OAuth M2M token.
+  # Env var: DATABRICKS_TOKEN
+  # Tip: use a Databricks secret scope reference: scope:my-scope/my-key
+  token: ""
+
+  # SQL Warehouse ID (the part after /sql/1.0/warehouses/ in the JDBC URL).
+  # Env var: DATABRICKS_WAREHOUSE_ID
+  warehouse_id: ""
+
+  # Alternatively supply the full HTTP path directly.
+  # Env var: DATABRICKS_SQL_HTTP_PATH  (ignored when warehouse_id is set)
+  sql_http_path: ""
+
+# ── TrustGrid catalog / schema ──────────────────────────────────────────────
+trustgrid:
+  # Unity Catalog catalog name where TrustGrid tables live.
+  # Env var: TG_CATALOG
+  catalog: "trustgrid"
+
+  # Schema / database inside the catalog.
+  # Env var: TG_SCHEMA
+  schema: "qa_engine"
+
+  # How many consecutive failing days before a failure is flagged as persistent.
+  # Env var: TG_KNOWN_ISSUE_PERSIST_DAYS
+  known_issue_persist_days: 3
+
+# ── AI model access ───────────────────────────────────────────────────────────
+ai:
+  # Provider: databricks | openai | anthropic
+  # Env var: (session store — set via Settings → AI Model Access)
+  provider: "databricks"
+
+  # ── Databricks AI Gateway (recommended for production) ─────────────────────
+  # Set mode to "ai_gateway" and supply gateway_url + gateway_model.
+  # Env var: DATABRICKS_AI_MODE
+  databricks_mode: "ai_gateway"
+
+  # AI Gateway base URL, e.g. https://<workspace>.cloud.databricks.com/
+  # Env var: DATABRICKS_AI_GATEWAY_URL
+  gateway_url: ""
+
+  # Model / route name inside the gateway, e.g. databricks-meta-llama-3-3-70b-instruct
+  # Env var: DATABRICKS_AI_GATEWAY_MODEL
+  gateway_model: ""
+
+  # ── Workspace Serving Endpoint (alternative to gateway) ────────────────────
+  # Only used when databricks_mode = "serving_endpoint".
+  # Env var: DATABRICKS_MODEL_ENDPOINT
+  serving_endpoint: ""
+
+  # ── Third-party providers ───────────────────────────────────────────────────
+  # Env var: OPENAI_API_KEY
+  openai_api_key: ""
+
+  # Env var: ANTHROPIC_API_KEY
+  anthropic_api_key: ""
+
+# ── JIRA integration (optional) ───────────────────────────────────────────────
+jira:
+  # Base URL of your JIRA instance, e.g. https://yourorg.atlassian.net
+  # Env var: JIRA_URL
+  url: ""
+
+  # JIRA API token (Atlassian cloud) or PAT (JIRA Server/DC).
+  # Env var: JIRA_TOKEN
+  token: ""
+
+  # Project key where DQ tickets are created.
+  # Env var: JIRA_PROJECT_KEY
+  project_key: "DQ"
+
+# ── Confluence integration (optional) ────────────────────────────────────────
+confluence:
+  # Base URL, e.g. https://yourorg.atlassian.net/wiki
+  # Env var: CONFLUENCE_URL
+  url: ""
+
+  # API token (same as JIRA token for Atlassian cloud).
+  # Env var: CONFLUENCE_TOKEN
+  token: ""
+
+# ── Local / container mode ────────────────────────────────────────────────────
+local:
+  # true = use DuckDB instead of Databricks SQL.  Never set true in production.
+  # Env var: TG_LOCAL_MODE
+  mode: false
+
+  # Path to DuckDB database file.  Use :memory: for ephemeral (tests only).
+  # Env var: TG_DUCK_PATH
+  duck_path: "/data/trustgrid.db"
+
+  # Seed the database with sample data on startup.
+  # Env var: TG_SEED_ON_START
+  seed_on_start: false

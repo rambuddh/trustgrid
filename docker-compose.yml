@@ -1,0 +1,88 @@
+version: "3.9"
+
+services:
+  # ── App server ───────────────────────────────────────────────────────────────
+  trustgrid:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustgrid:local
+    container_name: trustgrid
+    ports:
+      - "8000:8000"
+    volumes:
+      # Live-reload: mount source so edits are reflected without rebuild
+      - .:/app
+      # Persistent DuckDB database across container restarts
+      - tg_data:/data
+    env_file:
+      - .env.local
+    environment:
+      - TG_LOCAL_MODE=true
+      - TG_DUCK_PATH=/data/trustgrid.db
+      - TG_SEED_ON_START=true
+      - PORT=8000
+      - TG_DEBUG=${TG_DEBUG:-false}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── Test runner (ephemeral — exits after tests complete) ─────────────────────
+  # Usage:
+  #   docker compose run --rm test                    # all tests
+  #   docker compose run --rm test pytest tests/test_execution.py -v
+  #   docker compose run --rm test pytest -k "orders" -v
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustgrid:local
+    container_name: trustgrid_test
+    profiles:
+      - test
+    volumes:
+      - .:/app
+    environment:
+      - TG_LOCAL_MODE=true
+      - TG_DUCK_PATH=:memory:
+      - TG_SEED_ON_START=false
+      - TG_DEBUG=false
+      - PYTHONDONTWRITEBYTECODE=1
+    command: >
+      pytest
+        --tb=short
+        --color=yes
+        -v
+        tests/
+
+  # ── Demo check runner ─────────────────────────────────────────────────────────
+  # Usage:
+  #   docker compose run --rm demo
+  #   docker compose run --rm demo python scripts/run_local_checks.py --reseed
+  demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustgrid:local
+    container_name: trustgrid_demo
+    profiles:
+      - demo
+    volumes:
+      - .:/app
+      - tg_demo:/data
+    environment:
+      - TG_LOCAL_MODE=true
+      - TG_DUCK_PATH=/data/trustgrid_demo.db
+      - TG_SEED_ON_START=false
+      - TG_DEBUG=false
+    command: python scripts/run_local_checks.py
+
+volumes:
+  tg_data:
+    driver: local
+  tg_demo:
+    driver: local
